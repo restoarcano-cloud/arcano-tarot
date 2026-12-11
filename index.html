@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Arcano Tarot · Lectura Profunda</title>
+<style>
+  :root {
+    --bg: #1c1712;
+    --bg-card: #2a241c;
+    --cream: #f3eee4;
+    --accent: #c23b22;
+    --gold: #d4af37;
+    --green: #1f4d3a;
+    --text: #f3eee4;
+    --muted: #b8a99a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Georgia', 'Times New Roman', serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    background-image: radial-gradient(ellipse at top, #2a241c 0%, #1c1712 70%);
+    padding: 16px;
+  }
+  .container { max-width: 800px; margin: 0 auto; }
+  header {
+    text-align: center;
+    margin-bottom: 28px;
+    padding-bottom: 16px;
+    border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+  }
+  h1 {
+    font-size: 2.6rem;
+    color: var(--gold);
+    letter-spacing: 6px;
+    text-transform: uppercase;
+    font-weight: normal;
+  }
+  .subtitle { color: var(--muted); font-style: italic; margin-top: 6px; }
+  .brand { color: var(--accent); font-size: 0.85rem; letter-spacing: 2px; margin-top: 4px; }
+  form {
+    background: var(--bg-card);
+    padding: 24px;
+    border-radius: 14px;
+    border: 1px solid rgba(212, 175, 55, 0.2);
+    margin-bottom: 24px;
+  }
+  .form-group { margin-bottom: 16px; }
+  label { display: block; margin-bottom: 6px; color: var(--gold); font-size: 0.95rem; }
+  input[type="text"], input[type="date"] {
+    width: 100%; padding: 12px 14px;
+    background: #1c1712; border: 1px solid rgba(212, 175, 55, 0.4);
+    border-radius: 6px; color: var(--cream); font-size: 1rem; font-family: inherit;
+  }
+  input:focus { outline: none; border-color: var(--gold); }
+  button {
+    width: 100%; padding: 14px; background: var(--accent); color: var(--cream);
+    border: none; border-radius: 6px; font-size: 1.1rem; font-family: inherit;
+    letter-spacing: 1px; cursor: pointer; transition: background 0.2s;
+  }
+  button:hover { background: #a8321c; }
+  #results { display: none; }
+  section { margin-bottom: 32px; }
+  h2 {
+    color: var(--gold); font-size: 1.45rem; margin-bottom: 14px;
+    text-align: center; font-weight: normal; letter-spacing: 1px;
+  }
+  .sign-box {
+    background: var(--bg-card); border: 1px solid rgba(212, 175, 55, 0.35);
+    border-radius: 12px; padding: 20px; text-align: center; margin-bottom: 20px;
+  }
+  .sign-symbol { font-size: 2.8rem; color: var(--gold); }
+  .sign-name { font-size: 1.6rem; color: var(--cream); margin: 6px 0; }
+  .sign-meta { color: var(--muted); font-size: 0.9rem; }
+  .cards {
+    display: flex; flex-wrap: wrap; gap: 16px; justify-content: center;
+  }
+  .card {
+    background: var(--bg-card); border: 2px solid var(--gold); border-radius: 12px;
+    width: 220px; padding: 10px 10px 16px; text-align: center;
+    box-shadow: 0 6px 24px rgba(0,0,0,0.45); position: relative;
+  }
+  .card img {
+    width: 100%; height: auto; border-radius: 8px; margin-bottom: 8px;
+    display: block; border: 1px solid rgba(212, 175, 55, 0.3);
+    animation: float 6s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0) scale(1); filter: brightness(1); }
+    50% { transform: translateY(-6px) scale(1.015); filter: brightness(1.08); }
+  }
+  .card:hover img {
+    animation-play-state: paused;
+    transform: scale(1.03);
+    filter: brightness(1.15);
+  }
+  .card .position {
+    color: var(--gold); font-size: 0.7rem; letter-spacing: 1.5px;
+    text-transform: uppercase; margin-bottom: 4px;
+  }
+  .card .number { color: var(--gold); font-size: 1.2rem; }
+  .card .name { color: var(--cream); font-size: 1.05rem; font-weight: bold; margin: 2px 0 6px; }
+  .card .corr {
+    color: var(--accent); font-size: 0.75rem; font-style: italic; margin-bottom: 6px;
+  }
+  .card .keywords { color: var(--muted); font-size: 0.72rem; margin-bottom: 8px; }
+  .card .meaning { color: var(--cream); font-size: 0.8rem; line-height: 1.4; }
+  .deep-message {
+    background: var(--bg-card); padding: 22px; border-radius: 12px;
+    border-left: 5px solid var(--accent); line-height: 1.6; color: var(--cream);
+  }
+  .deep-message h3 { color: var(--gold); margin-bottom: 10px; font-weight: normal; }
+  .disclaimer {
+    text-align: center; color: var(--muted); font-size: 0.75rem;
+    margin-top: 36px; font-style: italic; line-height: 1.4;
+  }
+  .again {
+    display: block; margin: 20px auto 0; max-width: 220px;
+    background: transparent; border: 1px solid var(--gold); color: var(--gold);
+  }
+  @media (max-width: 560px) {
+    .cards { flex-direction: column; align-items: center; }
+    h1 { font-size: 2rem; letter-spacing: 3px; }
+    .card { width: 100%; max-width: 280px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <header>
+    <h1>Arcano</h1>
+    <div class="subtitle">Lectura Profunda de los Arcanos Mayores</div>
+    <div class="brand">Sabor en cada carta · Resto Bar</div>
+  </header>
+
+  <form id="form">
+    <div class="form-group">
+      <label for="name">Tu nombre</label>
+      <input type="text" id="name" required placeholder="Ej: María">
+    </div>
+    <div class="form-group">
+      <label for="dob">Fecha de nacimiento</label>
+      <input type="date" id="dob" required>
+    </div>
+    <button type="submit">Revelar la lectura profunda</button>
+  </form>
+
+  <div id="results">
+    <section>
+      <h2>Tu Signo Solar y su Arcano</h2>
+      <div class="sign-box" id="sign-box"></div>
+    </section>
+
+    <section>
+      <h2>Tu Carta de Nacimiento</h2>
+      <div class="cards" id="birth-cards"></div>
+    </section>
+
+    <section>
+      <h2>Lectura de Tres Cartas</h2>
+      <div class="cards" id="spread-cards"></div>
+    </section>
+
+    <section>
+      <div class="deep-message" id="personal-message"></div>
+    </section>
+
+    <button class="again" onclick="location.reload()">Nueva lectura</button>
+  </div>
+
+  <div class="disclaimer">
+    Lectura para entretenimiento y reflexión personal.<br>
+    Las correspondencias astrológicas siguen la tradición Golden Dawn / Rider-Waite.<br>
+    Arcano Resto Bar · Castelar · Sabor en cada plato
+  </div>
+</div>
+
+<script>
+const majorArcana = [
+  { id: 0, name: "El Loco", corr: "Aire · Urano", keywords: "Nuevos comienzos · Libertad · Salto de fe", 
+    meaning: "El inicio absoluto. Confía en el impulso y da el paso aunque no veas el final del camino. Es la energía de quien se atreve a empezar de cero." },
+  { id: 1, name: "El Mago", corr: "Mercurio", keywords: "Manifestación · Habilidad · Voluntad", 
+    meaning: "Tienes todas las herramientas. El poder está en dirigir tu intención con precisión y convertir la idea en realidad concreta." },
+  { id: 2, name: "La Sacerdotisa", corr: "Luna", keywords: "Intuición · Misterio · Sabiduría oculta", 
+    meaning: "Escucha lo que no se dice. Las respuestas verdaderas llegan del silencio y de la observación profunda, no de la prisa." },
+  { id: 3, name: "La Emperatriz", corr: "Venus", keywords: "Abundancia · Creatividad · Nutrición", 
+    meaning: "Es momento de crear y nutrir. La fertilidad (material, creativa o emocional) fluye cuando te conectas con el placer y la naturaleza." },
+  { id: 4, name: "El Emperador", corr: "Aries", keywords: "Autoridad · Estructura · Liderazgo", 
+    meaning: "Construye con orden y firmeza. Tu poder está en establecer límites claros y liderar con responsabilidad y visión." },
+  { id: 5, name: "El Hierofante", corr: "Tauro", keywords: "Tradición · Guía · Sabiduría espiritual", 
+    meaning: "Busca enseñanza y conexión con lo sagrado. La tradición puede ser un faro cuando se vive con conciencia y no con rigidez." },
+  { id: 6, name: "Los Enamorados", corr: "Géminis", keywords: "Elección · Unión · Alineación", 
+    meaning: "Una decisión del corazón define el camino. Elige lo que une mente y alma, no solo lo que parece conveniente." },
+  { id: 7, name: "El Carro", corr: "Cáncer", keywords: "Victoria · Determinación · Dirección", 
+    meaning: "Avanza con voluntad y control emocional. La victoria llega cuando diriges las fuerzas opuestas hacia un mismo objetivo." },
+  { id: 8, name: "La Fuerza", corr: "Leo", keywords: "Coraje · Paciencia · Dominio interior", 
+    meaning: "La verdadera fuerza es suave. Domina tus impulsos con compasión y valor; la resistencia paciente vence a la fuerza bruta." },
+  { id: 9, name: "El Ermitaño", corr: "Virgo", keywords: "Introspección · Sabiduría · Guía interior", 
+    meaning: "Retírate para buscar la luz propia. El camino se ilumina cuando dejas de mirar afuera y enciendes tu propia lámpara." },
+  { id: 10, name: "La Rueda de la Fortuna", corr: "Júpiter", keywords: "Ciclos · Cambio · Destino", 
+    meaning: "Los giros son inevitables. Acepta el movimiento y confía en que cada ciclo trae nuevas oportunidades." },
+  { id: 11, name: "La Justicia", corr: "Libra", keywords: "Equilibrio · Verdad · Causa y efecto", 
+    meaning: "La verdad se equilibra. Actúa con integridad y recuerda que cada acción tiene su consecuencia justa." },
+  { id: 12, name: "El Colgado", corr: "Agua · Neptuno", keywords: "Rendición · Nueva perspectiva · Pausa", 
+    meaning: "Suelta el control. Una visión nueva llega cuando te permites ver el mundo al revés y esperar el momento correcto." },
+  { id: 13, name: "La Muerte", corr: "Escorpio", keywords: "Transformación · Final · Renacimiento", 
+    meaning: "Algo debe terminar para que nazca lo nuevo. Abraza la transformación profunda; no es el fin, es el paso necesario." },
+  { id: 14, name: "La Templanza", corr: "Sagitario", keywords: "Equilibrio · Moderación · Alquimia", 
+    meaning: "Mezcla los opuestos con gracia. La armonía se encuentra en el punto medio y en la paciencia de combinar lo que parece incompatible." },
+  { id: 15, name: "El Diablo", corr: "Capricornio", keywords: "Ataduras · Tentación · Conciencia", 
+    meaning: "Observa qué te limita. La libertad comienza cuando reconoces las cadenas que aceptaste y decides soltarlas." },
+  { id: 16, name: "La Torre", corr: "Marte", keywords: "Ruptura · Revelación · Liberación", 
+    meaning: "Lo que se derrumba libera espacio. Acepta la sacudida como una oportunidad de verdad y reconstrucción más sólida." },
+  { id: 17, name: "La Estrella", corr: "Acuario", keywords: "Esperanza · Inspiración · Sanación", 
+    meaning: "Después de la tormenta llega la luz. Confía en la guía que te renueva y permite que la esperanza te oriente." },
+  { id: 18, name: "La Luna", corr: "Piscis", keywords: "Ilusión · Intuición · Profundidad emocional", 
+    meaning: "No todo es lo que parece. Navega la niebla confiando en tu intuición más profunda y en lo que sientes más allá de lo visible." },
+  { id: 19, name: "El Sol", corr: "Sol", keywords: "Alegría · Éxito · Vitalidad", 
+    meaning: "Brilla con autenticidad. El éxito y la alegría llegan cuando te muestras tal como eres y celebras la vida." },
+  { id: 20, name: "El Juicio", corr: "Fuego · Plutón", keywords: "Despertar · Renovación · Llamado", 
+    meaning: "Escucha el llamado interior. Es tiempo de despertar, perdonar el pasado y renacer a una versión más consciente de ti." },
+  { id: 21, name: "El Mundo", corr: "Saturno · Tierra", keywords: "Completitud · Logro · Integración", 
+    meaning: "Has cerrado un ciclo. Celebra el logro e intégrate plenamente; el mundo entero es ahora tu escenario." }
+];
+
+const zodiacMap = [
+  { sign: "Aries", symbol: "♈", element: "Fuego", arcanaId: 4, range: "21 mar – 19 abr" },
+  { sign: "Tauro", symbol: "♉", element: "Tierra", arcanaId: 5, range: "20 abr – 20 may" },
+  { sign: "Géminis", symbol: "♊", element: "Aire", arcanaId: 6, range: "21 may – 20 jun" },
+  { sign: "Cáncer", symbol: "♋", element: "Agua", arcanaId: 7, range: "21 jun – 22 jul" },
+  { sign: "Leo", symbol: "♌", element: "Fuego", arcanaId: 8, range: "23 jul – 22 ago" },
+  { sign: "Virgo", symbol: "♍", element: "Tierra", arcanaId: 9, range: "23 ago – 22 sep" },
+  { sign: "Libra", symbol: "♎", element: "Aire", arcanaId: 11, range: "23 sep – 22 oct" },
+  { sign: "Escorpio", symbol: "♏", element: "Agua", arcanaId: 13, range: "23 oct – 21 nov" },
+  { sign: "Sagitario", symbol: "♐", element: "Fuego", arcanaId: 14, range: "22 nov – 21 dic" },
+  { sign: "Capricornio", symbol: "♑", element: "Tierra", arcanaId: 15, range: "22 dic – 19 ene" },
+  { sign: "Acuario", symbol: "♒", element: "Aire", arcanaId: 17, range: "20 ene – 18 feb" },
+  { sign: "Piscis", symbol: "♓", element: "Agua", arcanaId: 18, range: "19 feb – 20 mar" }
+];
+
+function getZodiac(month, day) {
+  const md = month * 100 + day;
+  if (md >= 321 && md <= 419) return zodiacMap[0];
+  if (md >= 420 && md <= 520) return zodiacMap[1];
+  if (md >= 521 && md <= 620) return zodiacMap[2];
+  if (md >= 621 && md <= 722) return zodiacMap[3];
+  if (md >= 723 && md <= 822) return zodiacMap[4];
+  if (md >= 823 && md <= 922) return zodiacMap[5];
+  if (md >= 923 && md <= 1022) return zodiacMap[6];
+  if (md >= 1023 && md <= 1121) return zodiacMap[7];
+  if (md >= 1122 && md <= 1221) return zodiacMap[8];
+  if (md >= 1222 || md <= 119) return zodiacMap[9];
+  if (md >= 120 && md <= 218) return zodiacMap[10];
+  if (md >= 219 && md <= 320) return zodiacMap[11];
+  return zodiacMap[0];
+}
+
+function hashString(str) {
+  let hash = 0;
+  for (let i = 0; i < str.length; i++) {
+    hash = ((hash << 5) - hash) + str.charCodeAt(i);
+    hash |= 0;
+  }
+  return Math.abs(hash);
+}
+
+function mulberry32(a) {
+  return function() {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+function calculateBirthCards(dateStr) {
+  const [year, month, day] = dateStr.split('-').map(Number);
+  let sum = month + day + year;
+  while (sum > 22) {
+    sum = String(sum).split('').reduce((a, b) => a + Number(b), 0);
+  }
+  let cards = [];
+  let n = sum === 22 ? 0 : sum;
+  cards.push(majorArcana.find(c => c.id === n) || majorArcana[0]);
+  if (n > 9) {
+    let companion = String(n).split('').reduce((a, b) => a + Number(b), 0);
+    if (companion === 22) companion = 0;
+    if (companion !== n) {
+      cards.push(majorArcana.find(c => c.id === companion) || majorArcana[0]);
+    }
+  }
+  return cards;
+}
+
+function getSeededCards(seed, count) {
+  const rng = mulberry32(seed);
+  const available = [...majorArcana];
+  const selected = [];
+  for (let i = 0; i < count; i++) {
+    const idx = Math.floor(rng() * available.length);
+    selected.push(available.splice(idx, 1)[0]);
+  }
+  return selected;
+}
+
+function renderCard(card, position = null) {
+  const imgSrc = `cards/${String(card.id).padStart(2, '0')}.jpg`;
+  return `
+    <div class="card">
+      ${position ? `<div class="position">${position}</div>` : ''}
+      <img src="${imgSrc}" alt="${card.name}" loading="lazy">
+      <div class="number">${card.id}</div>
+      <div class="name">${card.name}</div>
+      <div class="corr">${card.corr}</div>
+      <div class="keywords">${card.keywords}</div>
+      <div class="meaning">${card.meaning}</div>
+    </div>
+  `;
+}
+
+document.getElementById('form').addEventListener('submit', function(e) {
+  e.preventDefault();
+  const name = document.getElementById('name').value.trim();
+  const dob = document.getElementById('dob').value;
+  if (!name || !dob) return;
+
+  // Age check: must be 16 or older
+  const birthDate = new Date(dob);
+  const today = new Date();
+  let age = today.getFullYear() - birthDate.getFullYear();
+  const m = today.getMonth() - birthDate.getMonth();
+  if (m < 0 || (m === 0 && today.getDate() < birthDate.getDate())) {
+    age--;
+  }
+  if (age < 16) {
+    // Rueda de la Fortuna for minors
+    const [year, month, day] = dob.split('-').map(Number);
+    const zodiac = getZodiac(month, day);
+    const firstName = name.split(' ')[0];
+
+    const personality = {
+      "Aries": "Tenés una energía que contagia. Sos valiente, espontáneo y siempre listo para empezar cosas nuevas. Tu entusiasmo ilumina a los demás.",
+      "Tauro": "Sos una persona confiable y con los pies en la tierra. Valoras la belleza, la calma y las cosas que duran. Tu lealtad es un regalo para quienes te rodean.",
+      "Géminis": "Tu mente es rápida y curiosa. Sos adaptable, divertido y siempre tenés algo interesante para contar. Conectás con las personas de forma natural.",
+      "Cáncer": "Tenés un corazón grande y una intuición fuerte. Cuidás a los que querés y creás espacios de calidez. Tu sensibilidad es una fortaleza.",
+      "Leo": "Sos cálido, generoso y tenés una luz especial. Te gusta brillar y hacer sentir bien a los demás. Tu alegría es contagiosa.",
+      "Virgo": "Sos observador, útil y detallista. Te gusta hacer las cosas bien y ayudar a los demás a organizarse. Tu cuidado se nota en todo lo que hacés.",
+      "Libra": "Buscás la armonía y sabés poner a todos de acuerdo. Sos amable, justo y tenés buen gusto. Tu presencia equilibra cualquier ambiente.",
+      "Escorpio": "Sos intenso, leal y profundo. Cuando querés algo, vas hasta el final. Tu fuerza interior y tu capacidad de transformación son admirables.",
+      "Sagitario": "Tenés un espíritu libre y optimista. Te gusta explorar, aprender y reír. Tu honestidad y tu sentido del humor abren puertas.",
+      "Capricornio": "Sos responsable, perseverante y tenés metas claras. Construís cosas que duran y tu disciplina inspira confianza.",
+      "Acuario": "Pensás diferente y te gusta innovar. Sos original, amigable y valorás la libertad. Tu visión aporta aire fresco a cualquier grupo.",
+      "Piscis": "Tenés una imaginación rica y un corazón empático. Sentís profundo y conectás con lo mágico. Tu sensibilidad crea belleza a tu alrededor."
+    };
+
+    document.getElementById('results').innerHTML = `
+      <section>
+        <h2>Rueda de la Fortuna</h2>
+        <div class="sign-box">
+          <div class="sign-symbol">${zodiac.symbol}</div>
+          <div class="sign-name">${zodiac.sign}</div>
+          <div class="sign-meta">${zodiac.element} · ${zodiac.range}</div>
+        </div>
+        <div class="deep-message">
+          <h3>Hola ${firstName}</h3>
+          <p style="margin-bottom:16px; color:var(--gold); font-weight:bold;">Para acceder a la lectura completa de las cartas tenés que ser mayor de 16 años.</p>
+          <p>${personality[zodiac.sign] || "Tenés una energía única y especial. La Rueda de la Fortuna te recuerda que siempre podés elegir cómo brillar."}</p>
+          <p style="margin-top:12px;">Que tu día tenga magia y buen sabor. ¡Te esperamos en Arcano!</p>
+        </div>
+      </section>
+      <button class="again" onclick="location.reload()">Probar otra fecha</button>
+    `;
+    document.getElementById('results').style.display = 'block';
+    document.getElementById('form').style.display = 'none';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    return;
+  }
+
+  const [year, month, day] = dob.split('-').map(Number);
+  const zodiac = getZodiac(month, day);
+  const signArcana = majorArcana.find(c => c.id === zodiac.arcanaId);
+
+  const birthCards = calculateBirthCards(dob);
+  const seed = hashString(name.toLowerCase() + dob);
+  const spread = getSeededCards(seed, 3);
+  const positions = ["El Pasado", "El Presente", "El Futuro"];
+
+  // Sign box
+  document.getElementById('sign-box').innerHTML = `
+    <div class="sign-symbol">${zodiac.symbol}</div>
+    <div class="sign-name">${zodiac.sign}</div>
+    <div class="sign-meta">${zodiac.element} · ${zodiac.range}</div>
+    <div style="margin-top:12px; color:var(--gold);">Tu Arcano del Signo: <strong>${signArcana.name}</strong></div>
+    <img src="cards/${String(signArcana.id).padStart(2, '0')}.jpg" alt="${signArcana.name}" style="width:180px; margin:12px auto; display:block; border-radius:8px; border:1px solid rgba(212,175,55,0.4); animation: float 6s ease-in-out infinite;">
+    <div style="font-size:0.85rem; color:var(--muted); margin-top:6px;">${signArcana.meaning}</div>
+  `;
+
+  document.getElementById('birth-cards').innerHTML = birthCards.map(c => renderCard(c)).join('');
+  document.getElementById('spread-cards').innerHTML = spread.map((c, i) => renderCard(c, positions[i])).join('');
+
+  const firstName = name.split(' ')[0];
+  const birthNames = birthCards.map(c => c.name).join(' y ');
+  const spreadNames = spread.map(c => c.name).join(', ');
+
+  document.getElementById('personal-message').innerHTML = `
+    <h3>Lectura integrada para ${firstName}</h3>
+    <p>Tu signo solar <strong>${zodiac.sign}</strong> (${zodiac.element}) vibra con la energía de <strong>${signArcana.name}</strong>. 
+    Esta carta describe el arquetipo que más resuena con tu forma esencial de estar en el mundo.</p>
+    <p style="margin-top:12px;">Tu carta de nacimiento numerológica es <strong>${birthNames}</strong>. 
+    Representa la lección o el potencial que trajiste al nacer y que sigue trabajando en ti.</p>
+    <p style="margin-top:12px;">En esta tirada de tres cartas aparecen <strong>${spreadNames}</strong>. 
+    El Pasado te muestra lo que ya viviste o superaste; el Presente señala la energía que está activa ahora mismo; 
+    el Futuro indica hacia dónde se mueve el ciclo y qué puedes invitar conscientemente.</p>
+    <p style="margin-top:12px;">Observa cómo se relacionan estas cartas con tu signo y tu carta de nacimiento. 
+    A veces se refuerzan, a veces se complementan o te invitan a equilibrar algo. 
+    Que esta lectura te inspire y te recuerde que en Arcano cada momento tiene su sabor y su magia.</p>
+  `;
+
+  document.getElementById('results').style.display = 'block';
+  document.getElementById('form').style.display = 'none';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+});
+</script>
+</body>
+</html>
